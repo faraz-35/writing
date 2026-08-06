@@ -1,2 +1,12 @@
 .DS_Store
 **/.DS_Store
+
+# writing-partner runtime logs (gitignored, inspectable on disk)
+core/server.log
+core/driver.log
+core/logs/
+
+# opencode auto-manages the plugin SDK for the tools
+core/.opencode/package.json
+core/.opencode/package-lock.json
+core/.opencode/node_modules/

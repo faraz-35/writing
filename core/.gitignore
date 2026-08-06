@@ -1,0 +1,4 @@
+server.log
+driver.log
+*.log
+.DS_Store

@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <div class="wrap">
+    <div class="head">
+      <span class="dot" id="status-dot"></span>
+      <span class="title">Writing Partner</span>
+      <span class="spacer"></span>
+      <span class="mode" id="mode-label">passive</span>
+    </div>
+
+    <div class="status" id="server-status">checking server…</div>
+
+    <div class="modes">
+      <button data-mode="passive" class="mode-btn active">Passive</button>
+      <button data-mode="unstick" class="mode-btn">Unstick</button>
+      <button data-mode="hard" class="mode-btn">Challenge</button>
+    </div>
+    <div class="hint">Modes can also be set in the field: type <code>/stuck</code> or <code>/challenge</code> on its own line.</div>
+
+    <div class="section">
+      <div class="section-head">
+        <span class="section-title">Attached context</span>
+        <span class="count" id="ctx-count">0</span>
+      </div>
+      <div id="ctx-list" class="ctx-list"></div>
+      <div class="add-row">
+        <input id="ctx-title" type="text" placeholder="Title (optional)" />
+        <textarea id="ctx-text" placeholder="Paste a note, article, or prior writing for the partner to hold in mind…"></textarea>
+        <button id="ctx-add" class="add">Attach</button>
+      </div>
+    </div>
+
+    <div class="footer">The partner never writes for you. It keeps your thinking moving.</div>
+  </div>
+  <script src="popup.js"></script>
+</body>
+</html>

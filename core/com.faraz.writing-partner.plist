@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN"
+  "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Keeps the writing-partner server (core/src/server.mjs) always running:
+  starts at login, auto-restarts if it exits/crashes (KeepAlive), and survives
+  reboots. The browser extension talks to this server at http://127.0.0.1:8787.
+  The server in turn launches + supervises the opencode agent (the thinking
+  partner), keeping it alive via its wait() loop.
+
+  Install / update after editing this file:
+    launchctl load -w ~/Library/LaunchAgents/com.faraz.writing-partner.plist
+  Uninstall (stop + disable):
+    launchctl unload -w ~/Library/LaunchAgents/com.faraz.writing-partner.plist
+  Tail the logs:
+    tail -f ~/Programming/writing/core/logs/launchd.out.log \
+            ~/Programming/writing/core/logs/launchd.err.log
+-->
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.faraz.writing-partner</string>
+
+  <key>ProgramArguments</key>
+  <array>
+    <!-- Call node directly. launchd has a minimal PATH, so no shell "node" lookup. -->
+    <string>/Users/farazshah/.local/bin/node</string>
+    <string>src/server.mjs</string>
+  </array>
+
+  <key>WorkingDirectory</key>
+  <string>/Users/farazshah/Programming/writing/core</string>
+
+  <!-- Always running: start at load, restart on any exit/crash.
+       The 10s throttle prevents a tight restart loop if it fails fast.
+       The server itself is stateless across restarts (a fresh agent session),
+       so KeepAlive is safe — the writer just resumes typing and a new
+       session establishes. -->
+  <key>RunAtLoad</key>
+  <true/>
+  <key>KeepAlive</key>
+  <true/>
+  <key>ThrottleInterval</key>
+  <integer>10</integer>
+
+  <key>StandardOutPath</key>
+  <string>/Users/farazshah/Programming/writing/core/logs/launchd.out.log</string>
+
+  <key>StandardErrorPath</key>
+  <string>/Users/farazshah/Programming/writing/core/logs/launchd.err.log</string>
+
+  <!-- launchd starts us with a near-empty PATH. opencode (spawned by the
+       driver) resolves to ~/.opencode/bin/opencode on its own, but give it a
+       sane PATH anyway in case resolution falls back to PATH. -->
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>PATH</key>
+    <string>/Users/farazshah/.opencode/bin:/Users/farazshah/.local/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+  </dict>
+</dict>
+</plist>

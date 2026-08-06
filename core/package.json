@@ -1,0 +1,10 @@
+{
+  "name": "writing-partner",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "A thinking-partner agent that reads alongside you and points — never writes for you.",
+  "scripts": {
+    "server": "node src/server.mjs"
+  }
+}

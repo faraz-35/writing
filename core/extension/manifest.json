@@ -1,0 +1,50 @@
+{
+  "manifest_version": 3,
+  "name": "Writing Partner",
+  "version": "0.1.0",
+  "description": "A thinking partner that reads alongside you and points — never writes for you. Talks to your local writing-partner server (127.0.0.1:8787).",
+
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "writing-partner@local",
+      "strict_min_version": "115.0"
+    }
+  },
+
+  "icons": {
+    "48": "icons/icon.svg",
+    "96": "icons/icon.svg"
+  },
+
+  "permissions": ["storage", "scripting"],
+
+  "host_permissions": [
+    "http://127.0.0.1:8787/*",
+    "<all_urls>"
+  ],
+
+  "background": {
+    "scripts": ["background.js"]
+  },
+
+  "action": {
+    "default_title": "Writing Partner",
+    "default_popup": "popup.html",
+    "default_icon": "icons/icon.svg"
+  },
+
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+
+  "commands": {
+    "toggle-partner": {
+      "suggested_key": { "default": "Ctrl+Shift+W" },
+      "description": "Toggle the writing partner on/off for this field"
+    }
+  }
+}
