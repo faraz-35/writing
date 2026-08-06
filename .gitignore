@@ -10,3 +10,7 @@ core/logs/
 core/.opencode/package.json
 core/.opencode/package-lock.json
 core/.opencode/node_modules/
+
+# Swift build artifacts
+WritingPartner/.build/
+WritingPartner/.swiftpm/

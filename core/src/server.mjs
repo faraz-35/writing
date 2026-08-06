@@ -151,6 +151,7 @@ const server = http.createServer(async (req, res) => {
       const s = store.get(canonical);
       const diff = store.diffSummary(canonical, prevDoc);
       const ctxNew = store.newContextForAgent(canonical);
+      logLine(`POST /doc ${diff} phase=${s.phase}`);
       store.releaseWaiters(canonical, {
         phase: s.phase,
         mode: s.mode,
