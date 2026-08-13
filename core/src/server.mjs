@@ -130,6 +130,22 @@ const server = http.createServer(async (req, res) => {
     return send(res, 200, { session: canonical });
   }
 
+  // ---------- close: stop the agent + clear context ----------
+  // The writer turned the partner off (hotkey). Stop the supervised opencode
+  // process for this session and wipe the store (doc, context, suggestions) so
+  // the next activation is a clean slate. The canonical id is reused.
+  if (req.method === "DELETE" && pathname === "/session") {
+    const canonical = session.resolve(null);
+    const d = drivers.get(canonical);
+    if (d) {
+      d.stop();
+      drivers.delete(canonical);
+    }
+    store.clear(canonical);
+    logLine(`DELETE /session — agent stopped, context cleared (${canonical})`);
+    return send(res, 200, { ok: true });
+  }
+
   if (req.method === "GET" && pathname === "/sessions") {
     return send(res, 200, { sessions: store.list(), canonical: session.resolve(null) });
   }

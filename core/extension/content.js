@@ -465,6 +465,9 @@
     hideRail();
     for (const [, e] of activeFixes) e.host.remove();
     activeFixes.clear();
+    // Closing the partner ends the agent session and clears attached context
+    // server-side — a clean slate for the next activation.
+    send({ type: "STOP" }).catch(() => {});
   }
 
   // On-demand: focusing a field does NOT activate the partner. We only remember

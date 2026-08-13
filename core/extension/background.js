@@ -98,6 +98,11 @@ browser.runtime.onMessage.addListener((msg) => {
           const r = await postJson("/session", msg.id ? { id: msg.id } : {});
           return r.ok ? { session: r.data.session } : { error: r.data.error };
         }
+        case "STOP": {
+          // Writer closed the partner: stop the agent + clear context server-side.
+          const r = await deleteJson("/session");
+          return r.ok ? { ok: true } : { error: r.data.error };
+        }
         case "HEALTH": {
           const r = await getJson("/health");
           return r.ok ? r.data : { error: r.data.error, reachable: false };

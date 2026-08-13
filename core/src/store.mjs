@@ -53,6 +53,12 @@ export function list() {
   return [...sessions.keys()];
 }
 
+// Tear down a session: drop its doc, context, suggestions, everything. Used
+// when the writer closes the partner — next activation starts fresh.
+export function clear(id) {
+  sessions.delete(id);
+}
+
 // ---- document + structure ----
 
 export function setDoc(id, text) {
