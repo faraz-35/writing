@@ -11,6 +11,11 @@
           "version": "0.1.1",
           "update_link": "https://github.com/faraz-35/writing/releases/download/v0.1.1/2eafe1fe264a4ed0be74-0.1.1.xpi",
           "update_hash": "sha256:9a3b4c730a7503f31b0017b3292bb51c2bc7133ad194ce5db863a001a911d51c"
+        },
+        {
+          "version": "0.1.2",
+          "update_link": "https://github.com/faraz-35/writing/releases/download/v0.1.2/2eafe1fe264a4ed0be74-0.1.2.xpi",
+          "update_hash": "sha256:dd2c67e96ff6926b7c4f445284ba6f1febbbd0052b5a4505285260cb2102e109"
         }
       ]
     }
