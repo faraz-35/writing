@@ -36,31 +36,20 @@ export function getCanonical() {
 }
 
 // Register that `surfaceId` and `agentId` are the same logical session.
-// We adopt the real agent id as canonical going forward, and migrate any
-// state the surface created under the client id into the agent's record.
+//
+// The canonical is fixed at first contact and NEVER changes. opencode mints a
+// fresh ses_ id on essentially every spawn, so if each alias adopted the agent
+// id as canonical, the canonical would roll forward forever — stranding pushed
+// suggestions under dead ids and making ensureDriver() spawn a fresh opencode
+// process for every new id (a process + state leak). So we only ever map ids
+// TOWARD the stable canonical; we never reassign it.
 export function alias(surfaceId, agentId) {
-  if (!surfaceId || !agentId || surfaceId === agentId) {
-    aliases.set(agentId, agentId);
-    canonicalId = agentId;
-    store.getOrCreate(agentId);
-    return;
-  }
-  aliases.set(surfaceId, agentId);
-  aliases.set(agentId, agentId);
-  canonicalId = agentId;
-
-  const existing = store.get(surfaceId);
-  const target = store.getOrCreate(agentId);
-  if (existing && existing.doc && !target.doc) {
-    target.doc = existing.doc;
-    target.docVersion = existing.docVersion;
-    target.title = existing.title;
-    target.mode = existing.mode;
-    target.phase = existing.phase;
-    target.context = existing.context;
-    target.suggestions = existing.suggestions;
-    target.lastSeenContext = existing.lastSeenContext;
-  }
+  if (!agentId) return;
+  if (!canonicalId) canonicalId = surfaceId || agentId;
+  const c = canonicalId;
+  if (surfaceId) aliases.set(surfaceId, c);
+  aliases.set(agentId, c);
+  store.getOrCreate(c);
 }
 
 // Resolve any incoming id (from surface OR tool) to the canonical one.
