@@ -26,8 +26,8 @@
   const TAG = "[writing-partner]";
   const log = (...a) => console.log(TAG, ...a);
 
-  let enabled = true;
-  let activeField = null; // the field we're currently watching
+  let activeField = null; // the field the partner is live on (set via the hotkey)
+  let focusedField = null; // the writing surface currently focused (hotkey target)
   let debounceTimer = null;
   let pollTimer = null;
   let rail = null; // { host, root, list } for the margin rail
@@ -164,7 +164,7 @@
   }
 
   async function postDoc() {
-    if (!enabled || !activeField || !document.contains(activeField)) return;
+    if (!activeField || !document.contains(activeField)) return;
     const text = readText(activeField);
     if (text === lastPostedText) return;
     lastPostedText = text;
@@ -186,10 +186,9 @@
 
   /* ---------------- suggestion polling + rendering ---------------- */
   async function pollSuggestions() {
-    if (!enabled) return;
-    // Only drain when a writing surface is focused — otherwise suggestions
-    // would be consumed and discarded (render() bails with no activeField).
-    // They stay queued server-side until you focus back in.
+    // Only drain when live on a field — otherwise suggestions would be consumed
+    // and discarded (render() bails with no activeField). They stay queued
+    // server-side until the hotkey activates a field.
     if (!activeField || !document.contains(activeField)) return;
     try {
       const res = await send({ type: "SUGGESTIONS" });
@@ -468,27 +467,13 @@
     activeFixes.clear();
   }
 
-  // Focus left the writing surface: drop the card and go quiet. The partner
-  // should only ever be "live" for the field the writer is actually in.
-  function blurActive() {
-    activeField = null;
-    hideRail();
-  }
-
-  // Watch focus to latch onto the writing surface the writer is using.
+  // On-demand: focusing a field does NOT activate the partner. We only remember
+  // which writing surface is focused so the hotkey knows what to attach to.
   document.addEventListener(
     "focusin",
     (e) => {
-      if (!enabled) return;
-      if (isWritingSurface(e.target)) {
-        attach(e.target);
-        return;
-      }
-      // Focus left the writing surface: hide the card so it only ever sits on
-      // the field you're actively in. Skip focus moving into the partner's own
-      // chip/rail hosts (e.g. clicking Accept) — that's interaction, not blur.
-      if (e.target?.closest?.(".wp-fix, .wp-rail")) return;
-      blurActive();
+      if (e.target?.closest?.(".wp-fix, .wp-rail")) return; // interacting with our own UI
+      focusedField = isWritingSurface(e.target) ? e.target : null;
     },
     true
   );
@@ -497,7 +482,6 @@
   document.addEventListener(
     "input",
     (e) => {
-      if (!enabled) return;
       if (e.target === activeField) schedulePost();
     },
     true
@@ -509,14 +493,28 @@
   // Start the suggestion poll loop.
   pollTimer = setInterval(pollSuggestions, POLL_MS);
 
-  // Toggle on/off via the keyboard command (relayed by background).
+  // The hotkey (default Ctrl+Shift+W, relayed by background): activate the
+  // partner on the focused field, or deactivate if already live there.
   browser.runtime.onMessage.addListener((msg) => {
-    if (msg?.type === "TOGGLE_PARTNER") {
-      enabled = !enabled;
-      toast(enabled ? "Writing partner on" : "Writing partner off", enabled ? "active" : "info");
-      if (!enabled) detach();
+    if (msg?.type !== "TOGGLE_PARTNER") return;
+    const field =
+      focusedField && document.contains(focusedField)
+        ? focusedField
+        : isWritingSurface(document.activeElement)
+          ? document.activeElement
+          : null;
+    if (!field) {
+      toast("Focus a text field, then press the hotkey");
+      return;
+    }
+    if (activeField === field) {
+      detach();
+      toast("Writing partner off");
+    } else {
+      attach(field);
+      toast("Writing partner on", "active");
     }
   });
 
-  log("loaded. Focus a textarea or large field to begin.");
+  log("loaded. Focus a text field and press the hotkey (Ctrl+Shift+L) to begin.");
 })();
