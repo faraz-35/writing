@@ -1,7 +1,13 @@
 {
   "addons": {
     "writing-partner@local": {
-      "updates": []
+      "updates": [
+        {
+          "version": "0.1.0",
+          "update_link": "https://github.com/faraz-35/writing/releases/download/v0.1.0/2eafe1fe264a4ed0be74-0.1.0.xpi",
+          "update_hash": "sha256:6f6c0cc1be4f4b68c7baa6397a6f80e76282398717dab401a3762e92efb82b21"
+        }
+      ]
     }
   }
 }
