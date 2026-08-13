@@ -187,6 +187,10 @@
   /* ---------------- suggestion polling + rendering ---------------- */
   async function pollSuggestions() {
     if (!enabled) return;
+    // Only drain when a writing surface is focused — otherwise suggestions
+    // would be consumed and discarded (render() bails with no activeField).
+    // They stay queued server-side until you focus back in.
+    if (!activeField || !document.contains(activeField)) return;
     try {
       const res = await send({ type: "SUGGESTIONS" });
       if (res?.items?.length) {
@@ -454,6 +458,7 @@
     lastPostedText = "";
     ensureSession().then(() => postDoc());
     ensureRailHost();
+    repositionRail(); // move the card to the field that just took focus
   }
 
   function detach() {
@@ -463,12 +468,27 @@
     activeFixes.clear();
   }
 
+  // Focus left the writing surface: drop the card and go quiet. The partner
+  // should only ever be "live" for the field the writer is actually in.
+  function blurActive() {
+    activeField = null;
+    hideRail();
+  }
+
   // Watch focus to latch onto the writing surface the writer is using.
   document.addEventListener(
     "focusin",
     (e) => {
       if (!enabled) return;
-      if (isWritingSurface(e.target)) attach(e.target);
+      if (isWritingSurface(e.target)) {
+        attach(e.target);
+        return;
+      }
+      // Focus left the writing surface: hide the card so it only ever sits on
+      // the field you're actively in. Skip focus moving into the partner's own
+      // chip/rail hosts (e.g. clicking Accept) — that's interaction, not blur.
+      if (e.target?.closest?.(".wp-fix, .wp-rail")) return;
+      blurActive();
     },
     true
   );
