@@ -5,6 +5,13 @@
   "type": "module",
   "description": "A thinking-partner agent that reads alongside you and points — never writes for you.",
   "scripts": {
-    "server": "node src/server.mjs"
+    "server": "node src/server.mjs",
+    "lint": "web-ext lint --self-hosted --source-dir extension",
+    "build": "web-ext build --source-dir extension --overwrite-dest",
+    "sign": "node --env-file=.env node_modules/web-ext/bin/web-ext.js sign --source-dir extension --channel unlisted",
+    "release": "node --env-file=.env scripts/release.mjs"
+  },
+  "devDependencies": {
+    "web-ext": "^10.6.0"
   }
 }

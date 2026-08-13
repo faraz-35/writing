@@ -2,3 +2,7 @@ server.log
 driver.log
 *.log
 .DS_Store
+node_modules/
+.env
+web-ext-artifacts/
+.amo-upload-uuid

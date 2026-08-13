@@ -158,6 +158,35 @@ launchctl load -w ~/Library/LaunchAgents/com.faraz.writing-partner.plist
 Logs: `tail -f logs/launchd.out.log logs/launchd.err.log` in `core/`.
 Stop: `launchctl unload -w ~/Library/LaunchAgents/com.faraz.writing-partner.plist`.
 
+## Persistent install (Firefox)
+
+The Quick start uses a temporary add-on that vanishes on restart. For a
+permanent install that survives restarts and auto-updates, the extension is
+self-distributed via AMO signing and published to this repo's GitHub Releases.
+
+One-time setup, from `core/`:
+
+1. Create AMO API credentials: <https://addons.mozilla.org/developers/> →
+   **API Keys** → generate a key/secret pair.
+2. Put them in `core/.env`:
+   ```
+   WEB_EXT_API_KEY=user:your_jwt_issuer
+   WEB_EXT_API_SECRET=your_jwt_secret
+   ```
+3. `npm install` (pulls `web-ext`), then `npm run release -- 0.1.0` for the first
+   release.
+4. Install the signed XPI once, manually: `about:addons` → gear → **Install
+   Add-on From File** → pick `core/web-ext-artifacts/*.xpi`. It now sticks across
+   restarts and auto-updates.
+
+Shipping an extension change: `npm run release` from `core/` — bumps the version
+automatically (patch by default; `-- minor` / `-- major` / `-- x.y.z` to
+override), signs, publishes, pushes. Installed copies upgrade within ~a day.
+(The repo must be public — Firefox fetches the update manifest unauthenticated.
+No secrets are committed; `core/.env` is gitignored.)
+
+Other commands: `npm run lint`, `npm run build`, `npm run sign`.
+
 ## Configuration
 
 - **Port**: `WRITING_PARTNER_PORT` (default 8787).
